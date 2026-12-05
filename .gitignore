@@ -1,0 +1,21 @@
+# macOS y Office
+.DS_Store
+**/.DS_Store
+~$*
+
+# datos: los crudos y las bases construidas viven fuera de git
+# (en esta máquina, Data/raw y Data/processed son enlaces a Fintech-Dynamics/Data)
+Data/raw
+Data/processed
+*.parquet
+*.7z
+*.7Z
+*.dta
+
+# entornos y temporales
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.duckdb_tmp/
+.tmp/
+Code/output/tmp/
