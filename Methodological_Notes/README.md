@@ -15,6 +15,7 @@ Las notas llevan la fecha en el nombre cuando registran un estado del trabajo. L
 |---|---|
 | `README.md` | Pregunta de la línea, datos, primera mirada descriptiva y discusión de diseño |
 | `resultados_episodios_2026-12-09.md` | Modelo conjunto TPM y encaje, estudio de evento, ventanas, sensibilidad, dic-2025 |
+| `escalera_abr24_2026-12-19.md` | Escalera de especificaciones del 15-abr-2024, placebos, otros escalones y veredicto sobre el paper |
 | `fichas_episodios_2026-12-08.md` | Fichas de abr-2024, Grupo A (A 8302) y dic-2025 |
 | `tasa_vista_remunerada_2026-12-05.md` | Candidatos de tasa de la vista y tasa revelada desde el rendimiento del fondo |
 | `respuesta_martin_fichas_borrador.md` | Borrador del mail a Martín con el resumen de fichas y resultados |
