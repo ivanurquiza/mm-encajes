@@ -1,8 +1,7 @@
 # Base en Excel alrededor de los cuatro escalones de encaje sobre la vista de los FCI MM,
 # para comparar fondos según su exposición previa a la vista.
-# Por evento: una hoja diaria (fondo x día, rendimiento y tasas) y una semanal
-# (fondo x semana, cartera, flujos y rendimiento de la semana). Más una hoja con la
-# ficha de cada evento, una con la exposición por fondo y un diccionario.
+# Tres hojas: leeme (eventos, exposición, variables y por qué hay dos frecuencias),
+# diaria (fondo x día, los cuatro eventos apilados) y semanal (fondo x semana, idem).
 # Ventana: VENTANA_MESES meses antes y después de la vigencia (3 por defecto).
 import os
 import numpy as np
@@ -119,158 +118,199 @@ comp = ["pct_disponibilidades", "pct_plazo_fijo", "pct_caucion", "pct_titulos"]
 s.loc[s.cartera_ok != 1, comp] = np.nan
 s.loc[s.cartera_ok == 1, comp] = s.loc[s.cartera_ok == 1, comp].fillna(0)
 
-# --- Armado por evento -----------------------------------------------------------------
-fichas, expos, hojas = [], [], {}
+
+# --- Armado por evento, apilado ------------------------------------------------------
+COSTO = {"abr24": "10 x 70 = 7,0", "may24": "5 x 40 = 2,0", "nov24": "5 x 35 = 1,8",
+         "ago25": "20 x 40 = 8,0 (pases)"}
+fichas, dia_l, sem_l = [], [], []
 for ev, f in EVENTOS.items():
     vig = pd.Timestamp(f["vigencia"])
     ini, fin = vig - pd.DateOffset(months=VENT), vig + pd.DateOffset(months=VENT)
     g, med = exposicion(f)
     g = g.merge(cw, on="lfc", how="left")
-    ex = g.assign(evento=ev)
-    expos.append(ex)
-    k = g[["cod_cnv", "lfc", "exp_vista", "grupo"]].dropna(subset=["cod_cnv"])
+    k = g[["cod_cnv", "exp_vista", "grupo"]].dropna(subset=["cod_cnv"]).copy()
+    k["exp_alta"] = (k.grupo == "alto").astype(int)
 
-    x = d[(d.fecha >= ini) & (d.fecha <= fin)].merge(k, on="cod_cnv")
-    x = x.join(t, on="fecha_dev")
+    x = d[(d.fecha >= ini) & (d.fecha <= fin)].merge(k, on="cod_cnv").join(t, on="fecha_dev")
     dias = np.sort(x.fecha_dev.dropna().unique())
-    x["dia_evento"] = np.searchsorted(dias, x.fecha_dev.values) - np.searchsorted(dias, vig.to_datetime64())
-    x.loc[x.fecha_dev.isna(), "dia_evento"] = np.nan
-    x["pn"], x["flujo"] = x.pn / 1e6, x.flujo / 1e6
-    hojas[f"{ev}_diaria"] = x[["fecha", "fecha_dev", "dia_evento", "cod_cnv", "lfc", "fondo", "gerente",
-                              "exp_vista", "grupo", "tna_neta", "tna_bruta", "fee_medio", "dias",
-                              "pn", "flujo", "flujo_pn", "tpm", "pases_terceros_1d",
-                              "vista_rem_psf", "badlar_priv"]].sort_values(["cod_cnv", "fecha"])
+    x["dia_rel"] = np.searchsorted(dias, x.fecha_dev.values) - np.searchsorted(dias, vig.to_datetime64())
+    x.loc[x.fecha_dev.isna(), "dia_rel"] = np.nan
+    dia_l.append(x.assign(evento=ev))
 
-    w = s[(s.semana >= ini) & (s.semana <= fin + pd.Timedelta(days=6))].merge(
-        k.drop(columns="lfc"), on="cod_cnv")
-    w["semana_evento"] = (w.semana - (vig + pd.Timedelta(days=(4 - vig.weekday()) % 7))).dt.days // 7
-    w["pn"], w["flujo"] = w.pn / 1e6, w.flujo / 1e6
-    hojas[f"{ev}_semanal"] = w[["semana", "semana_evento", "cod_cnv", "lfc", "fondo", "gerente",
-                               "exp_vista", "grupo", "pn", "flujo", "flujo_pn", "fee_medio",
-                               "tna_neta", "tna_bruta", "rend_semana_neto", "cartera_al",
-                               "pct_disponibilidades", "pct_plazo_fijo", "pct_caucion",
-                               "pct_titulos"]].sort_values(["cod_cnv", "semana"])
+    w = s[(s.semana >= ini) & (s.semana <= fin + pd.Timedelta(days=6))].merge(k, on="cod_cnv")
+    w["semana_rel"] = (w.semana - (vig + pd.Timedelta(days=(4 - vig.weekday()) % 7))).dt.days // 7
+    sem_l.append(w.assign(evento=ev))
 
-    q = g.exp_vista.quantile([.25, .5, .75]).round(1).tolist()
-    corte = (f"Carteras del {pd.Timestamp(f['exp_desde']):%d-%m-%Y} al {pd.Timestamp(f['exp_hasta']):%d-%m-%Y}"
-             if f["exp_desde"] else "Últimas cuatro carteras en los 45 días previos al anuncio")
-    fichas.append({"evento": ev, "norma": f["norma"],
-                   "anuncio": f"{pd.Timestamp(f['anuncio']):%d-%m-%Y}", "vigencia": f"{vig:%d-%m-%Y}",
-                   "alicuota_antes": f["antes"], "alicuota_despues": f["despues"],
-                   "alcance": f["alcance"], "medidas_cercanas": f["cercanas"],
-                   "corte_exposicion": corte, "ventana": f"{ini:%d-%m-%Y} a {fin:%d-%m-%Y}",
-                   "fondos": len(k), "exp_vista_p25": q[0], "exp_vista_mediana": q[1],
-                   "exp_vista_p75": q[2],
-                   "fondos_alto": int((k.grupo == "alto").sum()), "fondos_bajo": int((k.grupo == "bajo").sum())})
+    q = g.exp_vista.quantile([.25, .5, .75]).round(0).astype(int).tolist()
+    fichas.append([ev, f["norma"], f"{pd.Timestamp(f['anuncio']):%d-%m-%Y}", f"{vig:%d-%m-%Y}",
+                   f"{f['antes']} a {f['despues']}", COSTO[ev], f["alcance"] + " " + f["cercanas"],
+                   f"{len(k)} fondos; {q[0]} / {q[1]} / {q[2]}"])
     print(f"{ev}: {len(k)} fondos, vista p25/p50/p75 {q}; diaria {len(x)} filas, semanal {len(w)} filas")
 
-expo = pd.concat(expos)[["evento", "lfc", "cod_cnv", "fondo_cnv", "exp_vista", "grupo", "exp_pf",
-                         "exp_caucion", "exp_titulos", "pn_pre", "n_carteras", "primera", "ultima"]]
+D = pd.concat(dia_l)
+D["pn"], D["flujo"] = D.pn / 1e6, D.flujo / 1e6
+D = D.rename(columns={"tna_neta": "rend_neto", "tna_bruta": "rend_bruto", "fee_medio": "honorarios",
+                      "pn": "patrimonio", "pases_terceros_1d": "tasa_pases", "vista_rem_psf": "tasa_vista_bcra"})
+D = D[["evento", "fecha", "dia_rel", "cod_cnv", "fondo", "gerente", "exp_vista", "exp_alta", "rend_neto",
+       "rend_bruto", "honorarios", "patrimonio", "flujo", "flujo_pn", "tpm", "tasa_pases",
+       "tasa_vista_bcra"]].sort_values(["evento", "cod_cnv", "fecha"], key=lambda c: c.map(
+           {e: i for i, e in enumerate(EVENTOS)}) if c.name == "evento" else c)
+S = pd.concat(sem_l)
+S["pn"], S["flujo"] = S.pn / 1e6, S.flujo / 1e6
+S = S.rename(columns={"tna_neta": "rend_neto", "fee_medio": "honorarios", "pn": "patrimonio",
+                      "rend_semana_neto": "rend_semana", "pct_disponibilidades": "vista",
+                      "pct_plazo_fijo": "plazo_fijo", "pct_caucion": "caucion", "pct_titulos": "titulos"})
+S = S[["evento", "semana", "semana_rel", "cod_cnv", "fondo", "gerente", "exp_vista", "exp_alta", "rend_neto",
+       "rend_semana", "honorarios", "patrimonio", "flujo", "flujo_pn", "vista", "plazo_fijo", "caucion",
+       "titulos", "cartera_al"]].sort_values(["evento", "cod_cnv", "semana"], key=lambda c: c.map(
+           {e: i for i, e in enumerate(EVENTOS)}) if c.name == "evento" else c)
+for df, cc in [(D, ["cod_cnv", "dia_rel"]), (S, ["cod_cnv", "semana_rel"])]:
+    for c in cc:
+        df[c] = df[c].round().astype("Int64")
 
-DICC = [
-    ("Todas", "evento", "Escalón de encaje: abr24 (A 7988), may24 (A 8000), nov24 (A 8119), ago25 (A 8281 y A 8289)."),
-    ("Todas", "cod_cnv", "Código del fondo en la planilla diaria de la CNV."),
-    ("Todas", "lfc", "Id del fondo en la ficha CNV (cartera semanal). Une con cod_cnv por Data/crosswalks/fondos_cnv_lfc.csv."),
-    ("Todas", "exp_vista", "Exposición fija: % del patrimonio en disponibilidades (vista), promedio de las carteras CNV previas al anuncio. El corte de cada evento está en la hoja eventos. Para abr24, solo carteras del 22-3 al 5-4-2024, posteriores al fin de los pases del BCRA con FCI."),
-    ("Todas", "grupo", "alto si exp_vista supera la mediana de los fondos del evento; bajo en otro caso."),
-    ("exposicion", "exp_pf, exp_caucion, exp_titulos", "Igual que exp_vista para plazo fijo tradicional, caución y títulos (% del PN)."),
-    ("exposicion", "pn_pre", "Patrimonio medio de las carteras usadas, millones de pesos."),
-    ("exposicion", "n_carteras, primera, ultima", "Cantidad de carteras promediadas y fechas de la primera y la última. Se exigen al menos dos."),
-    ("diaria", "fecha", "Día de la planilla diaria."),
-    ("diaria", "fecha_dev", "Día hábil anterior con planilla del fondo. El rendimiento de fecha se devenga entre fecha_dev y fecha, así que las tasas del BCRA se pegan por fecha_dev."),
-    ("diaria", "dia_evento", "Días hábiles entre fecha_dev y la vigencia (0 = el rendimiento que se devenga desde el día de vigencia)."),
-    ("diaria", "tna_neta", "Rendimiento neto de la cuotaparte, anualizado: (VCP / VCP anterior - 1) / días x 365, en %. Promedio entre clases ponderado por patrimonio."),
-    ("diaria", "tna_bruta", "tna_neta + fee_medio. Lo que rinde la cartera antes de honorarios; es igual entre clases del mismo fondo."),
-    ("Diaria y semanal", "fee_medio", "Honorarios de sociedad gerente y depositaria más gastos, % anual, promedio entre clases ponderado por patrimonio."),
-    ("diaria", "dias", "Días corridos entre fecha_dev y fecha (3 los lunes)."),
-    ("Diaria y semanal", "pn", "Patrimonio neto del fondo, millones de pesos nominales (semanal: último día de la semana)."),
-    ("Diaria y semanal", "flujo", "Suscripciones netas, millones de pesos: variación de cuotapartes x VCP, sumada entre clases (semanal: suma de la semana). No incluye rendimiento."),
-    ("Diaria y semanal", "flujo_pn", "flujo / pn del período anterior, en %."),
-    ("diaria", "tpm", "Tasa de política monetaria, TNA %, BCRA serie 160. Vacía desde el 11-7-2025 (fin de las LEFI, sin TPM formal)."),
-    ("diaria", "pases_terceros_1d", "Tasa de pases entre terceros a 1 día, TNA %, BCRA serie 150."),
-    ("diaria", "vista_rem_psf", "Tasa de la vista remunerada de prestadores de servicios financieros, TNA %, BCRA serie 1196. Es la referencia sistémica más cercana a la tasa que cobran los FCI por la vista."),
-    ("diaria", "badlar_priv", "BADLAR de bancos privados, TNA %, BCRA serie 7."),
-    ("semanal", "semana", "Viernes de cierre de la semana."),
-    ("semanal", "semana_evento", "Semanas entre semana y la semana que contiene la vigencia (0 = esa semana)."),
-    ("semanal", "tna_neta, tna_bruta", "Promedio de la semana ponderado por días."),
-    ("semanal", "rend_semana_neto", "Rendimiento efectivo neto de la semana, en %: producto de (1 + tna_neta x días / 365) de los días de la semana, menos 1. No anualizado."),
-    ("semanal", "cartera_al", "Fecha efectiva de la cartera CNV que se asigna a la semana (la CNV informa con rezago)."),
-    ("semanal", "pct_disponibilidades, pct_plazo_fijo, pct_caucion, pct_titulos", "Composición de la cartera CNV, % del PN: vista, plazo fijo tradicional (no distingue precancelable), caución colocadora y títulos. Vacía cuando la semana no tiene cartera o la cartera no pasa los controles."),
-    ("Fuentes", "", "Planilla diaria y cartera semanal de la CNV (Data/processed/FondosCNV), tasas diarias del BCRA (API de estadísticas v4) y normativa en Regulation/."),
-    ("Muestra", "", "Fondos money market en pesos (clasificación CNV Plazo Fijo) con al menos dos carteras válidas en el corte de exposición y crosswalk revisado entre planilla y ficha. No se filtran fondos con títulos: exp_titulos está en la hoja exposicion para hacerlo."),
-    ("Limpieza", "", "Se descartan las carteras con alguna línea por encima de 100,5% del PN (montos en pesos cargados como porcentaje) y la cartera fechada en 2005 de Lombard Ahorro. Las líneas entre 100 y 100,5 se dejan. Detalle en Code/output/episodios/limpieza_carteras_lineas.csv."),
-    ("Cuidado", "", "El rendimiento diario tiene días atípicos (fines de mes y de trimestre, errores de carga de VCP); no se recortan. Las ventanas de abr24 y may24 se superponen. En may24 la exposición se mide después del primer escalón."),
-    ("Código", "", "Code/analysis/episodios/07_base_eventos_excel.py. La ventana se cambia con la variable de entorno VENTANA_MESES."),
+# --- Texto de la hoja leeme ------------------------------------------------------------
+INTRO = ("Esta base sigue a los fondos money market en pesos alrededor de los cuatro escalones del encaje "
+         "sobre los depósitos a la vista que forman su cartera. La pregunta es si los fondos que tenían más "
+         f"cartera en vista antes de cada suba cambiaron más que el resto su rendimiento, sus flujos o su "
+         f"composición. Cada evento cubre {VENT} meses antes y {VENT} meses después de la vigencia. "
+         "Hay dos hojas de datos con los cuatro eventos apilados; la columna evento los separa. Como las "
+         "ventanas de abr24 y may24 se superponen, un mismo fondo y día puede aparecer en los dos.")
+EXPO = ("exp_vista es la exposición de cada fondo al evento y no cambia dentro del evento. Es el promedio del % "
+        "del patrimonio en cuentas a la vista en las carteras semanales de la CNV anteriores al anuncio. "
+        "En abr24 se usan solo las carteras del 22-3 al 5-4-2024, porque hasta el 18-3 el BCRA barría la vista "
+        "de los fondos con pases y la cartera de marzo no refleja la posición normal. En los otros tres eventos, "
+        "las últimas cuatro carteras de los 45 días previos al anuncio. Ejemplo: un fondo con 70, 64 y 68% en "
+        "vista el 22-3, el 28-3 y el 5-4 tiene exp_vista = 67 en abr24. exp_alta vale 1 si exp_vista supera la "
+        "mediana de los fondos del evento (46% en abr24) y sirve para graficar dos grupos; para estimar conviene "
+        "la exposición continua. El costo aproximado del encaje es la suba de la alícuota por la tasa de política: "
+        "lo que deja de ganar el banco por cada peso de vista, en puntos de tasa.")
+FREC = ("Hay una base diaria y otra semanal porque los datos nacen así. El rendimiento sale del valor de la "
+        "cuotaparte, que la CNV publica todos los días; el efecto del encaje sobre el rendimiento se ve en uno o "
+        "dos días y se mezcla en pocas semanas con las bajas de la tasa de política, así que hay que mirarlo en "
+        "diario. La composición de la cartera (vista, plazo fijo, caución) solo existe una vez por semana, en la "
+        "cartera que informa cada fondo; los flujos y los honorarios están en las dos. Pasar la cartera a diario "
+        "repetiría el mismo dato siete días, y llevar el rendimiento a semanal promedia justo el salto que interesa.")
+NOTAS = ("Fuentes: planilla diaria y cartera semanal de la CNV, tasas diarias del BCRA (API de estadísticas) y "
+         "las comunicaciones A citadas. Muestra: fondos money market en pesos con al menos dos carteras válidas "
+         "antes del anuncio. Limpieza: se descartaron 24 carteras con montos en pesos cargados como porcentaje y "
+         "una cartera fechada en 2005. El rendimiento diario tiene días atípicos de algunos fondos (fin de mes, "
+         "errores de carga) y no se recortó: conviene usar medianas o recortar antes de promediar. En may24 la "
+         "exposición se mide después del primer escalón. Desde el 11-7-2025 no hay tasa de política; para ago25 "
+         "usar tasa_pases. Código: Code/analysis/episodios/07_base_eventos_excel.py del repo mm-encajes.")
+VARS = [
+    ("Ambas", "evento", "abr24, may24, nov24 o ago25 (ver la tabla de eventos)."),
+    ("Ambas", "cod_cnv", "Código del fondo en la CNV."),
+    ("Ambas", "fondo, gerente", "Nombre del fondo y sociedad gerente."),
+    ("Ambas", "exp_vista", "Exposición del fondo al evento: % del patrimonio en vista antes del anuncio (fija)."),
+    ("Ambas", "exp_alta", "1 si exp_vista está por encima de la mediana del evento; 0 si no."),
+    ("Ambas", "rend_neto", "Rendimiento neto de la cuotaparte, TNA en %. Es lo que cobra el cuotapartista (semanal: promedio de la semana)."),
+    ("Ambas", "honorarios", "Honorarios de gerente y depositaria más gastos, % anual."),
+    ("Ambas", "patrimonio", "Patrimonio neto del fondo, millones de pesos (semanal: último día)."),
+    ("Ambas", "flujo", "Suscripciones menos rescates, millones de pesos (semanal: suma de la semana). No incluye rendimiento."),
+    ("Ambas", "flujo_pn", "flujo como % del patrimonio del día o la semana anterior."),
+    ("Diaria", "fecha", "Día de la cotización."),
+    ("Diaria", "dia_rel", "Días hábiles respecto de la vigencia: 0 es el primer rendimiento que se devenga con el encaje nuevo."),
+    ("Diaria", "rend_bruto", "rend_neto + honorarios: lo que rinde la cartera antes de honorarios."),
+    ("Diaria", "tpm", "Tasa de política monetaria, TNA %, del día en que se devenga el rendimiento (hábil anterior). Vacía desde el 11-7-2025."),
+    ("Diaria", "tasa_pases", "Tasa de pases entre terceros a 1 día, TNA %, mismo día que tpm."),
+    ("Diaria", "tasa_vista_bcra", "Tasa promedio del sistema por la vista remunerada de prestadores de servicios financieros, TNA %, mismo día que tpm."),
+    ("Semanal", "semana", "Viernes en que cierra la semana."),
+    ("Semanal", "semana_rel", "Semanas respecto de la semana que contiene la vigencia (0 = esa semana)."),
+    ("Semanal", "rend_semana", "Rendimiento neto efectivo de la semana, en %, sin anualizar."),
+    ("Semanal", "vista, plazo_fijo, caucion, titulos", "Composición de la cartera, % del patrimonio. Vacía si esa semana no hay cartera válida."),
+    ("Semanal", "cartera_al", "Fecha de la cartera usada en la semana (la CNV informa con algunos días de rezago)."),
 ]
-dicc = pd.DataFrame(DICC, columns=["hoja", "variable", "definicion"])
 
 # --- Escritura -------------------------------------------------------------------------
+from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-for df in list(hojas.values()) + [expo]:
-    for c in ("cod_cnv", "dia_evento", "semana_evento", "dias", "n_carteras"):
-        if c in df:
-            df[c] = df[c].round().astype("Int64")
+ANCHOS = [2, 9, 15, 11, 11, 12, 18, 72, 20]      # columnas A a I de la hoja leeme
+CHARS = 150                                       # caracteres por línea en un bloque de B a I
+fino = Side(style="thin")
+wb = Workbook()
+ws = wb.active
+ws.title = "leeme"
+ws.sheet_view.showGridLines = False
+for j, a_ in enumerate(ANCHOS, 1):
+    ws.column_dimensions[get_column_letter(j)].width = a_
+fila = [1]
 
-# ficha de eventos en vertical: un evento por columna
-fic = pd.DataFrame(fichas).set_index("evento").T.reset_index().rename(columns={"index": "campo"})
-leeme = pd.DataFrame({"hoja": ["eventos", "exposicion", "diccionario"]
-                      + [f"{e}_{t}" for e in EVENTOS for t in ("diaria", "semanal")],
-                      "contenido": ["Ficha de cada escalón: norma, fechas, alícuotas, medidas cercanas y corte de la exposición.",
-                                    "Exposición previa a la vista por fondo y evento, con el grupo alto o bajo.",
-                                    "Definición y fuente de cada variable; limpieza y advertencias."]
-                      + [f"{t.capitalize()} {EVENTOS[e]['norma']} (vigencia {pd.Timestamp(EVENTOS[e]['vigencia']):%d-%m-%Y}), "
-                         + ("fondo x día: rendimiento, honorarios, flujos y tasas del BCRA."
-                            if t == "diaria" else "fondo x semana: cartera, flujos y rendimiento de la semana.")
-                         for e in EVENTOS for t in ("diaria", "semanal")]})
-encab = pd.DataFrame({"hoja": ["Encajes sobre la vista de los FCI money market: base alrededor de los cuatro escalones",
-                               f"Ventana de {VENT} meses a cada lado de la vigencia. Fondos MM en pesos con cartera CNV válida antes del anuncio.",
-                               "Pesos nominales en millones; tasas y porcentajes en %. Fechas dd-mm-aaaa.", ""],
-                      "contenido": ["", "", "", ""]})
-orden = {"leeme": leeme, "eventos": fic, "exposicion": expo, "diccionario": dicc}
-orden.update(hojas)
+def titulo(txt, size=11):
+    ws.cell(fila[0], 2, txt).font = Font(bold=True, size=size)
+    fila[0] += 1
 
-FMT = {"fecha": "dd-mm-yyyy", "fecha_dev": "dd-mm-yyyy", "semana": "dd-mm-yyyy", "cartera_al": "dd-mm-yyyy",
-       "primera": "dd-mm-yyyy", "ultima": "dd-mm-yyyy", "pn": "#,##0.0", "flujo": "#,##0.0",
-       "pn_pre": "#,##0.0", "rend_semana_neto": "0.000"}
-ANCHO = {"fondo": 30, "gerente": 32, "fondo_cnv": 30, "fecha": 11, "fecha_dev": 11, "semana": 11,
-         "cartera_al": 11, "primera": 11, "ultima": 11, "grupo": 7, "lfc": 8, "cod_cnv": 8}
-linea = Border(bottom=Side(style="thin"))
-with pd.ExcelWriter(XLSX, engine="openpyxl") as xw:
-    for nom, df in orden.items():
-        fila0 = len(encab) if nom == "leeme" else 0
-        df.to_excel(xw, sheet_name=nom, index=False, startrow=fila0)
-        ws = xw.sheets[nom]
-        if nom == "leeme":
-            for r, txt in enumerate(encab.hoja, 1):
-                ws.cell(row=r, column=1, value=txt or None)
-            ws["A1"].font = Font(bold=True, size=12)
-        h = fila0 + 1
-        for c in ws[h]:
-            c.font = Font(bold=True)
-            c.border = linea
-            c.alignment = Alignment(horizontal="center" if nom not in ("leeme", "diccionario") else "left",
-                                    vertical="center", wrap_text=True)
-        if nom not in ("leeme",):
-            ws.freeze_panes = ws.cell(row=h + 1, column=2 if nom == "eventos" else 1)
-        texto = nom in ("leeme", "eventos", "diccionario")
-        if not texto:
-            ws.auto_filter.ref = f"A{h}:{get_column_letter(df.shape[1])}{h + len(df)}"
-        for j, col in enumerate(df.columns, 1):
-            L = get_column_letter(j)
-            if texto:
-                ancho = {"campo": 20, "hoja": 16, "variable": 26}.get(col, 48 if nom == "eventos" else 95)
-            else:
-                ancho = ANCHO.get(col, 11)
-            ws.column_dimensions[L].width = ancho
-            fmt = FMT.get(col)
-            if fmt is None and pd.api.types.is_float_dtype(df[col]):
-                fmt = "0.00"
-            for c in ws[L][h:]:
-                if fmt:
-                    c.number_format = fmt
-                if texto:
-                    c.alignment = Alignment(wrap_text=True, vertical="top")
-    xw.book.move_sheet("leeme", offset=-xw.book.index(xw.book["leeme"]))
-print("guardado:", XLSX)
+def parrafo(txt):
+    r = fila[0]
+    ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=9)
+    c = ws.cell(r, 2, txt)
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.row_dimensions[r].height = 15 * (len(txt) // CHARS + 1)
+    fila[0] += 2
+
+def tabla(enc, filas, span=None):
+    # span: columna inicial de cada campo (la última se extiende hasta la I)
+    cols = span or list(range(2, 2 + len(enc)))
+    def poner(r, vals, negrita=False):
+        for i, v in enumerate(vals):
+            c0 = cols[i]; c1 = (cols[i + 1] - 1) if i + 1 < len(cols) else 9
+            if c1 > c0:
+                ws.merge_cells(start_row=r, start_column=c0, end_row=r, end_column=c1)
+            c = ws.cell(r, c0, v)
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+            if negrita:
+                c.font = Font(bold=True)
+            for cc in range(c0, c1 + 1):
+                ws.cell(r, cc).border = Border(bottom=fino) if negrita else Border()
+        ancho = [sum(ANCHOS[cols[i] - 1:((cols[i + 1] - 1) if i + 1 < len(cols) else 9)]) for i in range(len(vals))]
+        lin = max(len(str(v)) // max(a_ - 1, 1) + 1 for v, a_ in zip(vals, ancho))
+        ws.row_dimensions[r].height = 15 * lin
+    poner(fila[0], enc, True)
+    fila[0] += 1
+    for v in filas:
+        poner(fila[0], v)
+        fila[0] += 1
+    for cc in range(2, 10):
+        ws.cell(fila[0] - 1, cc).border = Border(bottom=fino)
+    fila[0] += 1
+
+titulo("Encaje sobre la vista de los FCI money market: base alrededor de cuatro escalones", 13)
+fila[0] += 1
+parrafo(INTRO)
+titulo("1. Qué pasa en cada evento")
+tabla(["Evento", "Norma", "Anuncio", "Vigencia", "Alícuota", "Costo aprox. (p.p.)",
+       "Qué cubre y qué más cambió cerca", "Fondos; exp_vista p25 / p50 / p75"], fichas)
+titulo("2. La exposición")
+parrafo(EXPO)
+titulo("3. Por qué hay una hoja diaria y otra semanal")
+parrafo(FREC)
+titulo("4. Variables")
+tabla(["Hoja", "Variable", "Definición"], VARS, span=[2, 3, 5])
+titulo("5. Fuentes, muestra y advertencias")
+parrafo(NOTAS)
+
+FMT = {"fecha": "dd-mm-yyyy", "semana": "dd-mm-yyyy", "cartera_al": "dd-mm-yyyy",
+       "patrimonio": "#,##0.0", "flujo": "#,##0.0", "rend_semana": "0.000"}
+ANCHO = {"fondo": 30, "gerente": 32, "fecha": 11, "semana": 11, "cartera_al": 11, "evento": 8, "cod_cnv": 8}
+for nom, df in [("diaria", D), ("semanal", S)]:
+    h = wb.create_sheet(nom)
+    h.append(list(df.columns))
+    for r in df.itertuples(index=False):
+        h.append([None if (v is pd.NA or (isinstance(v, float) and np.isnan(v))) else
+                  (v.to_pydatetime() if isinstance(v, pd.Timestamp) else v) for v in r])
+    for c in h[1]:
+        c.font = Font(bold=True)
+        c.border = Border(bottom=fino)
+        c.alignment = Alignment(horizontal="center", wrap_text=True)
+    h.freeze_panes = "A2"
+    h.auto_filter.ref = f"A1:{get_column_letter(df.shape[1])}{len(df) + 1}"
+    for j, col in enumerate(df.columns, 1):
+        L = get_column_letter(j)
+        h.column_dimensions[L].width = ANCHO.get(col, 11)
+        fmt = FMT.get(col) or ("0.00" if pd.api.types.is_float_dtype(df[col]) else None)
+        if fmt:
+            for c in h[L][1:]:
+                c.number_format = fmt
+wb.save(XLSX)
+print("guardado:", XLSX, "| diaria", D.shape, "| semanal", S.shape)
