@@ -1,6 +1,6 @@
 # FondosCNV
 
-Bases de fondos comunes de inversión money market a partir de dos fuentes públicas de la CNV: la planilla diaria por clase (desde ene-2020) y la cartera semanal de cada fondo (desde nov-2019). Variables y construcción: `Data/docs/diccionario_fondoscnv.md`. Fuentes y rutas: `Methodological_Notes/A_fondos_encajes/fuentes_fci.md`.
+Bases de fondos comunes de inversión money market a partir de dos fuentes públicas de la CNV: la planilla diaria por clase (desde ene-2020) y la cartera semanal de cada fondo (desde nov-2019). Variables y construcción: `Data/docs/diccionario_fondoscnv.md`. Fuentes y rutas: `Methodological_Notes/fondos_encajes/fuentes_fci.md`.
 
 | Notebook | Qué hace | Sale en `Data/processed/FondosCNV/` |
 |---|---|---|

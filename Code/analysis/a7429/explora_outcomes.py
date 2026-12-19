@@ -2,8 +2,8 @@
 explora_outcomes.py
 
 Exploracion de outcomes del panel fondo x semana para decidir el diseno.
-Cuatro bloques, cada uno con figuras en Code/output/figuras/explora/ y
-tablas en Code/output/tablas/explora/:
+Cuatro bloques, cada uno con figuras en Code/output/a7429/figuras/explora/ y
+tablas en Code/output/a7429/tablas/explora/:
 
   A. Series 2020-2026 de cada outcome: los dos fondos tratados en enero de
      2022 (Mercado Fondo, SBS Ahorro Pesos) contra la mediana y el rango
@@ -19,7 +19,7 @@ tablas en Code/output/tablas/explora/:
      fondo alrededor de cada inicio de vinculo de saldo remunerado, contra
      fondos todavia sin billetera.
 
-Uso: python Code/analysis/explora_outcomes.py
+Uso: python Code/analysis/a7429/explora_outcomes.py
 """
 
 from pathlib import Path
@@ -30,12 +30,12 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PANEL = ROOT / "Data" / "processed" / "FondosCNV" / "panel_fondo_semana.parquet"
 VINC = ROOT / "Data" / "crosswalks" / "psp_fci_vinculos.csv"
 DUMMY = ROOT / "Data" / "crosswalks" / "psp_fondo_semana.csv"
-FIG = ROOT / "Code" / "output" / "figuras" / "explora"
-TAB = ROOT / "Code" / "output" / "tablas" / "explora"
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras" / "explora"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas" / "explora"
 FIG.mkdir(parents=True, exist_ok=True)
 TAB.mkdir(parents=True, exist_ok=True)
 

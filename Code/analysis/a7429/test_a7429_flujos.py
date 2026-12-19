@@ -12,10 +12,10 @@ Flujo relativo = flujo neto en cuotapartes valuado, sobre el PN de la
 semana anterior (ya en panel_fondo_semana). Ventana: 12 semanas antes y
 despues del primer viernes de enero.
 
-Salidas: Code/output/figuras/a7429_flujos_mercado_fondo.pdf (y .png) y
-Code/output/tablas/a7429_flujos_acumulados.csv
+Salidas: Code/output/a7429/figuras/a7429_flujos_mercado_fondo.pdf (y .png) y
+Code/output/a7429/tablas/a7429_flujos_acumulados.csv
 
-Uso: python Code/analysis/test_a7429_flujos.py
+Uso: python Code/analysis/a7429/test_a7429_flujos.py
 """
 
 from pathlib import Path
@@ -24,10 +24,10 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PANEL = ROOT / "Data" / "processed" / "FondosCNV" / "panel_fondo_semana.parquet"
-FIG = ROOT / "Code" / "output" / "figuras"
-TAB = ROOT / "Code" / "output" / "tablas"
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas"
 FIG.mkdir(parents=True, exist_ok=True)
 TAB.mkdir(parents=True, exist_ok=True)
 

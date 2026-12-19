@@ -109,4 +109,4 @@ Semana con cierre el viernes (`W-FRI`). De la planilla: `pn` del último día co
 
 ## 5. Datos que no son públicos
 
-Apertura de las disponibilidades por banco, convenios de colocación con agentes (art. 28, Título V, Cap. I de las Normas CNV), informe mensual del colocador por fondo (RG 1089/2025), suscripciones y rescates brutos y cuotapartistas por tipo de inversor. Ver `Methodological_Notes/A_fondos_encajes/pedido_cnv_fci.md`.
+Apertura de las disponibilidades por banco, convenios de colocación con agentes (art. 28, Título V, Cap. I de las Normas CNV), informe mensual del colocador por fondo (RG 1089/2025), suscripciones y rescates brutos y cuotapartistas por tipo de inversor. Ver `Methodological_Notes/fondos_encajes/pedido_cnv_fci.md`.
