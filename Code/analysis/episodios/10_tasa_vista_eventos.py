@@ -20,9 +20,10 @@ for j, (nom, an, vg, al) in enumerate(EV):
     x = t.iloc[i0 - H: i0 + H + 1].copy()
     x["k"] = range(-H, len(x) - H)
     ka = t.index.searchsorted(pd.Timestamp(an)) - i0
-    ref = x.tpm if x.tpm.notna().any() else x.pases_terceros_1d
+    hay_tpm = x.tpm.notna().all()      # desde el 10-7-2025 no hay tasa de política: pases a 1 día
+    ref = x.tpm if hay_tpm else x.pases_terceros_1d
     ax = axs[0, j]
-    ax.plot(x.k, ref, color="0.75", lw=1.0, label="Tasa de política" if x.tpm.notna().any() else "Pases 1 día")
+    ax.plot(x.k, ref, color="0.75", lw=1.0, label="Tasa de política" if hay_tpm else "Pases 1 día")
     ax.plot(x.k, x.pf_psf, color="0.45", lw=1.0, ls=(0, (4, 1.5)), label="Plazo fijo")
     ax.plot(x.k, x.vista_rem_psf, color="black", lw=1.0, label="Vista")
     ax.set_title(f"{nom}\n{al}", loc="left", fontsize=8)
