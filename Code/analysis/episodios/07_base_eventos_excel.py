@@ -47,14 +47,11 @@ EVENTOS = {
                            "La exposición se corta en el anuncio de la A 8281."),
     "dic25": dict(norma="A 8355 y RG CNV 1092", anuncio="2025-11-20", vigencia="2025-12-01",
                   antes="43,5%", despues="40%", exp_desde=None, exp_hasta=None,
-                  alcance="El encaje baja: la A 8355 quita el adicional de 3,5 p.p. a la vista de FCI MM, la "
-                          "vista común, los precancelables, los pases y las cauciones tomadoras. El plazo fijo "
-                          "tradicional lo conserva. Para el Grupo A el encaje de la vista de FCI pasa de 48,5 a 45%.",
+                  alcance="Baja el encaje: la A 8355 quita el adicional de 3,5 p.p. a la vista de FCI MM, "
+                          "precancelables, pases y cauciones tomadoras. El plazo fijo tradicional lo conserva.",
                   cercanas="Mismo día: la RG CNV 1092 limita la caución a 20% del patrimonio de cada fondo, "
-                           "sin plazo de adecuación. Es la otra medida simultánea y pega sobre los fondos con "
-                           "más de 20% en caución (exceso_caucion20). 25-12: RG CNV 1096. 1-1-2026: nuevo "
-                           "esquema de absorción del BCRA y reclasificación de grupos de bancos. No hay TPM "
-                           "en este período: usar tasa_pases."),
+                           "sin plazo de adecuación. 25-12: RG CNV 1096. 1-1-2026: nuevo esquema de absorción "
+                           "del BCRA y reclasificación de grupos de bancos. Sin TPM en el período."),
 }
 
 # --- Limpieza de carteras_lineas -------------------------------------------------------
@@ -233,32 +230,33 @@ for df in hojas.values():
             df[c] = df[c].round().astype("Int64")
 
 # --- Texto de la hoja leeme ------------------------------------------------------------
-INTRO = ("Esta base sigue a los fondos money market en pesos alrededor de cuatro cambios del encaje sobre los depósitos "
-         "a la vista que forman su cartera: tres subas (abril, mayo y noviembre de 2024) y una baja (diciembre de 2025). "
-         "La pregunta es si los fondos que tenían más cartera en vista antes de cada cambio cambiaron más que el resto su rendimiento, sus flujos o su "
-         f"composición. Cada evento cubre {VENT} meses antes y {VENT} meses después de la vigencia y tiene dos hojas: "
-         "una diaria y una semanal. Las dos están en formato largo (una fila por fondo y día, o por fondo y semana) y "
-         "traen el identificador del fondo, el tiempo relativo al evento, la dummy post, las medidas de exposición, "
-         "los resultados y las tasas, así que se pueden usar directo en una regresión. El escalón de agosto de 2025 "
-         "(20 a 40%) queda afuera: cae con el fin de las LEFI, cuando deja de haber tasa de política, y con otras "
-         "cinco normas de encaje en seis semanas. En dic25 hay dos medidas el mismo día: la baja del encaje, con un "
-         "costo menor a 1 p.p., y el tope de 20% a la caución de la CNV; por eso esas hojas se leen con las dos "
-         "exposiciones, exp_vista para el encaje y exceso_caucion20 para el tope.")
+# El texto del leeme es el que editó Ivo a mano el 19-12-2026; solo se le agregó lo de dic25.
+# No reescribirlo desde acá: cualquier cambio de redacción se hace sobre estas cadenas.
+INTRO = ("Esta base sigue a los fondos money market en pesos alrededor de tres subas del encaje sobre los depósitos "
+         "a la vista que forman su cartera: abril y mayo de 2024 y noviembre de 2024. La pregunta es si los fondos que "
+         "tenían más cartera en vista antes de cada suba cambiaron más que el resto su rendimiento, sus flujos o su "
+         f"composición de cartera. Cada evento cubre {VENT} meses antes y {VENT} meses después de la vigencia del "
+         "cambio y tiene dos hojas: una diaria y una semanal. Las dos están en formato largo (una fila por fondo y "
+         "día, o por fondo y semana) y traen el identificador del fondo, el tiempo relativo al evento, la dummy post, "
+         "las medidas de exposición, los resultados y las tasas. El escalón de agosto de 2025 (20 a 40%) queda afuera: "
+         "cae con el fin de las LEFI, cuando deja de haber tasa de política, y con otras cinco normas de encaje en "
+         "seis semanas. Se suma dic25: el 1-12-2025 el encaje baja 3,5 p.p. y el mismo día la CNV limita la caución "
+         "a 20% del patrimonio de cada fondo.")
 EXPO = ("Todas las medidas de exposición son fijas dentro del evento y salen de las carteras semanales de la CNV "
         "anteriores al anuncio, en % del patrimonio. La principal es exp_vista. En abr24 es el promedio de las carteras "
         "del 22-3 al 5-4-2024, porque hasta el 18-3 el BCRA barría la vista de los fondos con pases y la cartera de "
-        "marzo no refleja la posición normal; en may24, nov24 y dic25, el promedio de las últimas cuatro carteras en los 45 "
+        "marzo no refleja la posición normal; en may24 y nov24, el promedio de las últimas cuatro carteras en los 45 "
         "días previos al anuncio. Ejemplo: un fondo con 70, 64 y 68% en vista el 22-3, el 28-3 y el 5-4 tiene "
         "exp_vista = 67 en abr24. Las demás sirven para robustez: misma idea con otra ventana, otro instrumento o una "
-        "foto fija previa a todo. Se exigen al menos dos carteras para las medidas que son promedios.")
+        "foto fija previa a todo. En dic25 todo se mide igual que en may24 y nov24, antes del 20-11-2025.")
 EXPV = [
-    ("exp_vista", "Principal. Abr24: promedio de las carteras del 22-3 al 5-4-2024. May24, nov24 y dic25: últimas cuatro carteras en los 45 días previos al anuncio."),
-    ("exp_vista_ult4", "Últimas cuatro carteras en los 45 días previos al anuncio, en todos los eventos. En may24, nov24 y dic25 coincide con exp_vista; en abr24 mezcla carteras anteriores y posteriores al 18-3."),
+    ("exp_vista", "Principal. Abr24: promedio de las carteras del 22-3 al 5-4-2024. May24 y nov24: últimas cuatro carteras en los 45 días previos al anuncio."),
+    ("exp_vista_ult4", "Últimas cuatro carteras en los 45 días previos al anuncio, en todos los eventos. En may24 y nov24 coincide con exp_vista; en abr24 mezcla carteras anteriores y posteriores al 18-3."),
     ("exp_vista_ult", "Última cartera antes del anuncio (hasta 21 días antes). Una sola foto, más ruidosa pero más cercana al evento."),
-    ("exp_vista_abr24", "La exp_vista de abr24, repetida en todos los eventos. En may24 y nov24 es una exposición medida antes de cualquier encaje."),
+    ("exp_vista_abr24", "La exp_vista de abr24, repetida en los tres eventos. En may24 y nov24 es una exposición medida antes de cualquier encaje."),
     ("exp_vista_pre12mar", "Últimas cuatro carteras antes del 12-3-2024, antes de la baja de TPM y del fin de los pases. Correlación de 0,64 con la principal de abr24."),
     ("exp_pf, exp_caucion, exp_titulos", "Igual que exp_vista, para plazo fijo tradicional, caución colocadora y títulos. Sirven de placebo (caución y plazo fijo no cambian de encaje en abr24) o para filtrar fondos con títulos."),
-    ("exceso_caucion20", "max(exp_caucion - 20, 0): puntos del patrimonio en caución por encima del tope de 20% que la RG CNV 1092 impuso el 1-12-2025. Es la exposición al tope en dic25; en los otros eventos no hay tope y queda solo como referencia."),
+    ("exceso_caucion20", "exp_caucion menos 20, con piso en cero. Mide cuánto le sobraba a cada fondo sobre el tope de caución de la CNV en dic25; 29 de 61 fondos estaban arriba. En los otros eventos no hay tope."),
     ("exp_alta", "1 si exp_vista está por encima de la mediana de los fondos del evento; 0 si no. Para gráficos de dos grupos; para estimar conviene la continua."),
 ]
 FREC = ("Hay una hoja diaria y otra semanal porque los datos nacen así. El rendimiento sale del valor de la cuotaparte, "
@@ -278,8 +276,8 @@ NOTAS = ("Fuentes: planilla diaria y cartera semanal de la CNV, tasas diarias de
          "descartaron 24 carteras con montos en pesos cargados como porcentaje y una cartera fechada en 2005. El "
          "rendimiento diario tiene días atípicos de algunos fondos (fin de mes, errores de carga); la columna atipico "
          "los marca y no se borraron. En may24 la exposición principal se mide después del primer escalón; para eso "
-         "está exp_vista_abr24. Las ventanas de abr24 y may24 se superponen. En dic25 no hay tasa de política (tpm y "
-         "d_tpm quedan vacías; usar tasa_pases) y exp_vista_abr24 y exp_vista_pre12mar son de veinte meses antes. Código: "
+         "está exp_vista_abr24. Las ventanas de abr24 y may24 se superponen. En dic25 no hay tasa de política: tpm y "
+         "d_tpm quedan vacías, usar tasa_pases. Código: "
          "Code/analysis/episodios/07_base_eventos_excel.py del repo mm-encajes.")
 VARS = [
     ("Ambas", "id_fondo", "Código numérico del fondo en la CNV. Para efectos fijos y clusters."),
@@ -313,7 +311,7 @@ from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 ANCHOS = [2, 9, 15, 11, 11, 12, 18, 72, 20]      # columnas A a I de la hoja leeme
-CHARS = 150                                       # caracteres por línea en un bloque de B a I
+CHARS = 125                                       # caracteres por línea en un bloque de B a I
 fino = Side(style="thin")
 wb = Workbook()
 ws = wb.active
@@ -327,13 +325,13 @@ def titulo(txt, size=11):
     ws.cell(fila[0], 2, txt).font = Font(bold=True, size=size)
     fila[0] += 1
 
-def parrafo(txt):
+def parrafo(txt, salto=2):
     r = fila[0]
     ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=9)
     c = ws.cell(r, 2, txt)
     c.alignment = Alignment(wrap_text=True, vertical="top")
     ws.row_dimensions[r].height = 15 * (len(txt) // CHARS + 1)
-    fila[0] += 2
+    fila[0] += salto
 
 def tabla(enc, filas, span=None):
     cols = span or list(range(2, 2 + len(enc)))
@@ -359,7 +357,7 @@ def tabla(enc, filas, span=None):
         ws.cell(fila[0] - 1, cc).border = Border(bottom=fino)
     fila[0] += 1
 
-titulo("Encaje sobre la vista de los FCI money market: base alrededor de cuatro cambios de encaje", 13)
+titulo("Encaje sobre la vista de los FCI money market: base alrededor de tres escalones y la baja de dic-2025", 13)
 fila[0] += 1
 parrafo(INTRO)
 titulo("1. Qué pasa en cada evento")
@@ -371,11 +369,11 @@ titulo("2. La exposición")
 parrafo(EXPO)
 tabla(["Variable", "Definición"], EXPV, span=[2, 4])
 titulo("3. Por qué hay una hoja diaria y otra semanal")
-parrafo(FREC)
+parrafo(FREC, 1)
 titulo("4. Variables")
 tabla(["Hoja", "Variable", "Definición"], VARS, span=[2, 3, 5])
 titulo("5. Cómo correr una regresión")
-parrafo(REG)
+parrafo(REG, 1)
 titulo("6. Fuentes, muestra y advertencias")
 parrafo(NOTAS)
 
