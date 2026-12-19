@@ -14,8 +14,8 @@ Para cada ventana de h semanas: DiD = (tratados post - tratados pre) -
 (controles post - controles pre), con efectos fijos de clase y de semana y
 errores agrupados por clase. h = 4, 8, 12, 26.
 
-Salidas: Code/output/figuras/a7429_evento_*.png y Code/output/tablas/a7429_evento_ventanas.csv
-Uso: python Code/analysis/test_a7429_ventanas.py
+Salidas: Code/output/a7429/figuras/a7429_evento_*.png y Code/output/a7429/tablas/a7429_evento_ventanas.csv
+Uso: python Code/analysis/a7429/test_a7429_ventanas.py
 """
 
 from pathlib import Path
@@ -26,9 +26,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-ROOT = Path(__file__).resolve().parents[2]
-FIG = ROOT / "Code" / "output" / "figuras"
-TAB = ROOT / "Code" / "output" / "tablas"
+ROOT = Path(__file__).resolve().parents[3]
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas"
 mpl.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#888888", "axes.linewidth": 0.6,
                      "savefig.dpi": 170, "pdf.fonttype": 42})

@@ -8,7 +8,7 @@
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from comun import FD, CNV, GH, OUT
+from comun import FD, CNV, RAIZ, OUT
 
 DESDE, HASTA = "2024-03-25", "2024-12-20"
 import os
@@ -18,7 +18,7 @@ EVENTOS = {"e15abr": ("2024-04-15", 0.10 * 70), "e15may": ("2024-05-15", 0.05 * 
 # costo máximo del encaje en p.p. de tasa sobre la vista: alícuota adicional x TPM vigente
 
 d = pd.read_parquet(CNV / "panel_fondo_dia.parquet")
-cw = pd.read_csv(GH / "mm-encajes/Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
+cw = pd.read_csv(RAIZ / "Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
 cw["lfc"] = cw.lfc.astype(str)
 e = pd.read_csv(OUT / "exposicion_fija.csv", dtype={"lfc": str})
 e = e[e.episodio == "abr24"]

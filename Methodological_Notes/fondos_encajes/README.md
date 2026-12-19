@@ -12,7 +12,7 @@ Qué pasa con el fondeo de los bancos cuando el regulador cambia el encaje sobre
 
 ## Código
 
-`Code/build/FondosCNV/` (notebooks 01 a 03). Del lado bancario: `Code/analysis/shock_depositos.ipynb`, `summ_stats.do`, `presentacion_avances.ipynb`.
+Bases en `Code/build/FondosCNV/` (notebooks 01 a 03). Análisis en `Code/analysis/episodios/` (resultado central), `tasa_vista/` y `fichas_episodios/`. Los notebooks del lado bancario (`shock_depositos.ipynb`, `summ_stats.do`, `presentacion_avances.ipynb`) quedaron en `Fintech-Dynamics`.
 
 ## Estado
 

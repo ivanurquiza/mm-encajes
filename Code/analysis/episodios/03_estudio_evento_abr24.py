@@ -8,7 +8,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from comun import FD, CNV, GH, OUT
+from comun import FD, CNV, RAIZ, OUT
 
 K, H0, H1 = 3, -10, 15
 EV = pd.Timestamp("2024-04-15")
@@ -16,7 +16,7 @@ coef = pd.read_csv(OUT / "modelo_abr24_coef.csv")
 b = coef[(coef.outcome == "dy") & coef.coef.str.startswith("v_dtpm")].set_index("coef").est
 
 d = pd.read_parquet(CNV / "panel_fondo_dia.parquet")
-cw = pd.read_csv(GH / "mm-encajes/Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
+cw = pd.read_csv(RAIZ / "Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
 cw["lfc"] = cw.lfc.astype(str)
 e = pd.read_csv(OUT / "exposicion_fija.csv", dtype={"lfc": str})
 e = e[e.episodio == "abr24"]

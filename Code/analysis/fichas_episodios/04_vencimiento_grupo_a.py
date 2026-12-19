@@ -1,9 +1,9 @@
-# Fichas de episodios (dic-2026). Correr desde esta carpeta; GH es la carpeta GitHub con mm-encajes y Fintech-Dynamics.
-from pathlib import Path; GH=str(Path(__file__).resolve().parents[4])+'/'
+# Fichas de episodios (dic-2026). Lee de Data/ del repo; las salidas quedan en Code/output/fichas_episodios.
+import os; from pathlib import Path; R=str(Path(__file__).resolve().parents[3])+'/'; os.makedirs(R+'Code/output/fichas_episodios', exist_ok=True); os.chdir(R+'Code/output/fichas_episodios')
 import pandas as pd, numpy as np
-p=pd.read_parquet(GH+'Fintech-Dynamics/Data/processed/FondosCNV/panel_fondo_dia.parquet')
-cw=pd.read_csv(GH+'mm-encajes/Data/crosswalks/fondos_cnv_lfc.csv')[['cod_cnv','lfc']]
-a=pd.read_parquet(GH+'Fintech-Dynamics/Data/processed/FondosCNV/carteras_ancha.parquet')
+p=pd.read_parquet(R+'Data/processed/FondosCNV/panel_fondo_dia.parquet')
+cw=pd.read_csv(R+'Data/crosswalks/fondos_cnv_lfc.csv')[['cod_cnv','lfc']]
+a=pd.read_parquet(R+'Data/processed/FondosCNV/carteras_ancha.parquet')
 a=a[(a.clasificacion_cnv=='Plazo Fijo')&(a.cartera_valida==1)]
 cut='2026-03-20'
 x=a[(a.cartera_al<cut)&(a.cartera_al>='2026-02-01')].sort_values('cartera_al').groupby('lfc').tail(4)

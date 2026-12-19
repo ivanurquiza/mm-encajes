@@ -16,23 +16,23 @@ clear all
 set more off
 
 * ------------------------------------------------------------------
-* repo root. Run from anywhere inside Fintech-Dynamics.
+* repo root. Run from anywhere inside mm-encajes (CONTEXTO.md marks the root).
 * ------------------------------------------------------------------
 local n = 0
-while !fileexists("README.md") & `n' < 6 {
+while !fileexists("CONTEXTO.md") & `n' < 6 {
     cd ..
     local n = `n' + 1
 }
-if !fileexists("README.md") {
-    di as error "run this from inside the Fintech-Dynamics repo"
+if !fileexists("CONTEXTO.md") {
+    di as error "run this from inside the mm-encajes repo"
     exit 601
 }
 global root  "`c(pwd)'"
 global raw   "$root/Data/raw"
 global proc  "$root/Data/processed"
 global cross "$root/Data/crosswalks"
-global tab   "$root/Code/output/tablas"
-global fig   "$root/Code/output/figuras"
+global tab   "$root/Code/output/build"
+global fig   "$root/Code/output/build"
 cap mkdir "$proc"
 
 * ------------------------------------------------------------------

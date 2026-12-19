@@ -4,7 +4,7 @@ _Fintech-Dynamics. Redactado en agosto de 2026; cronología y alícuotas revisad
 
 Esta carpeta reúne las normas del BCRA sobre encajes a PSP y a FCI money market e
 interoperabilidad de pagos. Es la base institucional de la línea A
-(`Methodological_Notes/A_fondos_encajes/`). Las "Preguntas 1 y 3" que se citan abajo
+(`Methodological_Notes/fondos_encajes/`). Las "Preguntas 1 y 3" que se citan abajo
 son las de la formulación original del proyecto
 (`Methodological_Notes/archivo/preguntas_investigacion.md`).
 

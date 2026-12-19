@@ -5,7 +5,7 @@ Construye Data/crosswalks/psp_fci_evidencias.csv: una fila por documento (o
 dato de la planilla) que dice algo sobre un vinculo billetera x fondo x clase.
 
 Las filas se cargan a mano a partir de los barridos documentados en
-Methodological_Notes/A_fondos_encajes/vinculos_psp_fondos.md:
+Methodological_Notes/fondos_encajes/vinculos_psp_fondos.md:
   A. convenios de colocacion de los agentes ACDI (ficha del agente en la CNV)
   B. clases de canal PSP en los reglamentos de gestion de los 82 fondos
   C. terminos y condiciones de las billeteras, vigentes y archivados (Wayback)

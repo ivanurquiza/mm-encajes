@@ -1,8 +1,8 @@
-# Fichas de episodios (dic-2026). Correr desde esta carpeta; GH es la carpeta GitHub con mm-encajes y Fintech-Dynamics.
-from pathlib import Path; GH=str(Path(__file__).resolve().parents[4])+'/'
+# Fichas de episodios (dic-2026). Lee de Data/ del repo; las salidas quedan en Code/output/fichas_episodios.
+import os; from pathlib import Path; R=str(Path(__file__).resolve().parents[3])+'/'; os.makedirs(R+'Code/output/fichas_episodios', exist_ok=True); os.chdir(R+'Code/output/fichas_episodios')
 import pandas as pd, numpy as np
-p=pd.read_parquet(GH+'Fintech-Dynamics/Data/processed/FondosCNV/panel_fondo_dia.parquet')
-cw=pd.read_csv(GH+'mm-encajes/Data/crosswalks/fondos_cnv_lfc.csv')[['cod_cnv','lfc']]
+p=pd.read_parquet(R+'Data/processed/FondosCNV/panel_fondo_dia.parquet')
+cw=pd.read_csv(R+'Data/crosswalks/fondos_cnv_lfc.csv')[['cod_cnv','lfc']]
 e=pd.read_csv('exp_abr2024.csv')[['lfc','vista','cauc','pf','tit','pn']]
 p=p[(p.fecha>='2024-02-01')&(p.fecha<='2024-07-31')].merge(cw,on='cod_cnv').merge(e,on='lfc')
 p=p[p.tit<3]

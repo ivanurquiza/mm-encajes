@@ -97,6 +97,6 @@ solo las especies de titulos publicos, quedan tambien como descriptivas.
 
 ## Verificacion
 
-`Code/output/tablas/chk_liq_publica_agregado.csv` tiene la serie agregada
+`Code/output/build/chk_liq_publica_agregado.csv` tiene la serie agregada
 mensual de cada componente, 2018m1 a 2026m4, construida directamente desde
 los `baldet.txt` del IEF. Sirve para contrastar que el build reproduce estos numeros.

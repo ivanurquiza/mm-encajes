@@ -1,7 +1,7 @@
-# Fichas de episodios (dic-2026). Correr desde esta carpeta; GH es la carpeta GitHub con mm-encajes y Fintech-Dynamics.
-from pathlib import Path; GH=str(Path(__file__).resolve().parents[4])+'/'
+# Fichas de episodios (dic-2026). Lee de Data/ del repo; las salidas quedan en Code/output/fichas_episodios.
+import os; from pathlib import Path; R=str(Path(__file__).resolve().parents[3])+'/'; os.makedirs(R+'Code/output/fichas_episodios', exist_ok=True); os.chdir(R+'Code/output/fichas_episodios')
 import pandas as pd, numpy as np
-D=GH+'Fintech-Dynamics/Data/processed/FondosCNV/'
+D=R+'Data/processed/FondosCNV/'
 l=pd.read_parquet(D+'carteras_lineas.parquet'); l=l[l.tipo=='plazo_fijo']
 A={'Bco Galicia','Bco Nacion','Bco Provincia','Bco Santander Ri','Bco Patagonia','Bco Supervielle','Bco Cordoba','Bco Hipotecario',
 'Nvo Bco Indus','Bco Credicoop','Bco Macro Bansud','Bco Valores','Bco BBVA','ICBC','Bco Comafi','HSBC','Citibank','Nvo Bco Santa Fe',

@@ -14,8 +14,8 @@ clase A de Mercado Fondo y de SBS Ahorro Pesos.
      por placebos en el espacio: el mismo ejercicio para cada clase de
      control, y se compara la brecha post del tratado con la distribucion.
 
-Salidas: Code/output/tablas/a7429_controles_*.csv, Code/output/figuras/a7429_sintetico.png
-Uso: python Code/analysis/test_a7429_controles.py
+Salidas: Code/output/a7429/tablas/a7429_controles_*.csv, Code/output/a7429/figuras/a7429_sintetico.png
+Uso: python Code/analysis/a7429/test_a7429_controles.py
 """
 
 from pathlib import Path
@@ -27,9 +27,9 @@ import pandas as pd
 import statsmodels.api as sm
 from scipy.optimize import minimize
 
-ROOT = Path(__file__).resolve().parents[2]
-FIG = ROOT / "Code" / "output" / "figuras"
-TAB = ROOT / "Code" / "output" / "tablas"
+ROOT = Path(__file__).resolve().parents[3]
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas"
 mpl.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.5, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#888888", "axes.linewidth": 0.6,
                      "savefig.dpi": 170, "pdf.fonttype": 42})

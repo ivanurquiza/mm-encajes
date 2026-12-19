@@ -1,7 +1,7 @@
-# Fichas de episodios (dic-2026). Correr desde esta carpeta; GH es la carpeta GitHub con mm-encajes y Fintech-Dynamics.
-from pathlib import Path; GH=str(Path(__file__).resolve().parents[4])+'/'
+# Fichas de episodios (dic-2026). Lee de Data/ del repo; las salidas quedan en Code/output/fichas_episodios.
+import os; from pathlib import Path; R=str(Path(__file__).resolve().parents[3])+'/'; os.makedirs(R+'Code/output/fichas_episodios', exist_ok=True); os.chdir(R+'Code/output/fichas_episodios')
 import pandas as pd, numpy as np
-D=GH+'Fintech-Dynamics/Data/processed/'
+D=R+'Data/processed/'
 a=pd.read_parquet(D+'FondosCNV/carteras_ancha.parquet')
 a=a[(a.clasificacion_cnv=='Plazo Fijo')&(a.cartera_valida==1)].copy()
 for c in ['pct_disponibilidades','pct_caucion','pct_plazo_fijo','pct_titulos','pct_cuotapartes_fci','pct_plazo_fijo_uva']:

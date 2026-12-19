@@ -1,14 +1,14 @@
-# Rutas y estilo comunes. GH es la carpeta que contiene mm-encajes y Fintech-Dynamics.
+# Rutas y estilo comunes. RAIZ es la raíz del repo; los datos se leen de Data/ (raw y processed son enlaces locales).
 import os, pathlib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-GH = pathlib.Path(os.environ.get("GH", pathlib.Path(__file__).resolve().parents[4]))
-FD = GH / "Fintech-Dynamics/Data"
+RAIZ = pathlib.Path(__file__).resolve().parents[3]
+FD = RAIZ / "Data"
 CNV = FD / "processed/FondosCNV"
-OUT = pathlib.Path(os.environ.get("OUT", GH / "mm-encajes/Code/output/episodios"))
+OUT = pathlib.Path(os.environ.get("OUT", RAIZ / "Code/output/episodios"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({

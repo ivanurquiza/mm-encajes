@@ -21,8 +21,8 @@ billetera es nueva y no tiene antes.
 Outcomes: flujo relativo semanal (%), log PN x 100, disponibilidades (% cartera),
 honorarios (% anual).
 
-Salidas: Code/output/tablas/entradas_*.csv y Code/output/figuras/entradas_*.png
-Uso: python Code/analysis/test_entradas.py
+Salidas: Code/output/a7429/tablas/entradas_*.csv y Code/output/a7429/figuras/entradas_*.png
+Uso: python Code/analysis/a7429/test_entradas.py
 """
 
 from pathlib import Path
@@ -33,9 +33,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-ROOT = Path(__file__).resolve().parents[2]
-FIG = ROOT / "Code" / "output" / "figuras"
-TAB = ROOT / "Code" / "output" / "tablas"
+ROOT = Path(__file__).resolve().parents[3]
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas"
 mpl.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10.5, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#888888", "axes.linewidth": 0.6,
                      "savefig.dpi": 170, "pdf.fonttype": 42})

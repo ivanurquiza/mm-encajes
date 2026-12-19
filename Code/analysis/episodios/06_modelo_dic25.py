@@ -7,12 +7,12 @@
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from comun import FD, CNV, GH, OUT
+from comun import FD, CNV, RAIZ, OUT
 
 K = 3
 EV = pd.Timestamp("2025-12-01")
 d = pd.read_parquet(CNV / "panel_fondo_dia.parquet")
-cw = pd.read_csv(GH / "mm-encajes/Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
+cw = pd.read_csv(RAIZ / "Data/crosswalks/fondos_cnv_lfc.csv")[["cod_cnv", "lfc"]]
 cw["lfc"] = cw.lfc.astype(str)
 e = pd.read_csv(OUT / "exposicion_fija.csv", dtype={"lfc": str})
 e = e[e.episodio == "dic25"]

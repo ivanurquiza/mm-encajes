@@ -18,8 +18,8 @@ referencia la ultima semana de diciembre, ventana de 16 semanas a cada lado;
 (3) placebo con la misma ventana en 2021 e inferencia por permutacion del
 flujo acumulado en las 8 semanas posteriores.
 
-Salidas: Code/output/figuras/a7429_clase_*.png y Code/output/tablas/a7429_clase_*.csv
-Uso: python Code/analysis/test_a7429_clase.py
+Salidas: Code/output/a7429/figuras/a7429_clase_*.png y Code/output/a7429/tablas/a7429_clase_*.csv
+Uso: python Code/analysis/a7429/test_a7429_clase.py
 """
 
 from pathlib import Path
@@ -30,9 +30,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-ROOT = Path(__file__).resolve().parents[2]
-FIG = ROOT / "Code" / "output" / "figuras"
-TAB = ROOT / "Code" / "output" / "tablas"
+ROOT = Path(__file__).resolve().parents[3]
+FIG = ROOT / "Code" / "output" / "a7429" / "figuras"
+TAB = ROOT / "Code" / "output" / "a7429" / "tablas"
 mpl.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9.5, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#888888", "axes.linewidth": 0.6,
                      "savefig.dpi": 170, "pdf.fonttype": 42})
