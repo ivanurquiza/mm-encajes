@@ -155,7 +155,7 @@ for ev, f in EVENTOS.items():
     corte = (f"Carteras del {pd.Timestamp(f['exp_desde']):%d-%m-%Y} al {pd.Timestamp(f['exp_hasta']):%d-%m-%Y}"
              if f["exp_desde"] else "Últimas cuatro carteras en los 45 días previos al anuncio")
     fichas.append({"evento": ev, "norma": f["norma"],
-                   "anuncio": pd.Timestamp(f["anuncio"]).date(), "vigencia": vig.date(),
+                   "anuncio": f"{pd.Timestamp(f['anuncio']):%d-%m-%Y}", "vigencia": f"{vig:%d-%m-%Y}",
                    "alicuota_antes": f["antes"], "alicuota_despues": f["despues"],
                    "alcance": f["alcance"], "medidas_cercanas": f["cercanas"],
                    "corte_exposicion": corte, "ventana": f"{ini:%d-%m-%Y} a {fin:%d-%m-%Y}",
@@ -205,30 +205,72 @@ DICC = [
 dicc = pd.DataFrame(DICC, columns=["hoja", "variable", "definicion"])
 
 # --- Escritura -------------------------------------------------------------------------
-from openpyxl.styles import Font, Alignment
+from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-orden = {"eventos": pd.DataFrame(fichas), "exposicion": expo, "diccionario": dicc}
+for df in list(hojas.values()) + [expo]:
+    for c in ("cod_cnv", "dia_evento", "semana_evento", "dias", "n_carteras"):
+        if c in df:
+            df[c] = df[c].round().astype("Int64")
+
+# ficha de eventos en vertical: un evento por columna
+fic = pd.DataFrame(fichas).set_index("evento").T.reset_index().rename(columns={"index": "campo"})
+leeme = pd.DataFrame({"hoja": ["eventos", "exposicion", "diccionario"]
+                      + [f"{e}_{t}" for e in EVENTOS for t in ("diaria", "semanal")],
+                      "contenido": ["Ficha de cada escalón: norma, fechas, alícuotas, medidas cercanas y corte de la exposición.",
+                                    "Exposición previa a la vista por fondo y evento, con el grupo alto o bajo.",
+                                    "Definición y fuente de cada variable; limpieza y advertencias."]
+                      + [f"{t.capitalize()} {EVENTOS[e]['norma']} (vigencia {pd.Timestamp(EVENTOS[e]['vigencia']):%d-%m-%Y}), "
+                         + ("fondo x día: rendimiento, honorarios, flujos y tasas del BCRA."
+                            if t == "diaria" else "fondo x semana: cartera, flujos y rendimiento de la semana.")
+                         for e in EVENTOS for t in ("diaria", "semanal")]})
+encab = pd.DataFrame({"hoja": ["Encajes sobre la vista de los FCI money market: base alrededor de los cuatro escalones",
+                               f"Ventana de {VENT} meses a cada lado de la vigencia. Fondos MM en pesos con cartera CNV válida antes del anuncio.",
+                               "Pesos nominales en millones; tasas y porcentajes en %. Fechas dd-mm-aaaa.", ""],
+                      "contenido": ["", "", "", ""]})
+orden = {"leeme": leeme, "eventos": fic, "exposicion": expo, "diccionario": dicc}
 orden.update(hojas)
-with pd.ExcelWriter(XLSX, engine="openpyxl", datetime_format="dd-mm-yyyy", date_format="dd-mm-yyyy") as xw:
+
+FMT = {"fecha": "dd-mm-yyyy", "fecha_dev": "dd-mm-yyyy", "semana": "dd-mm-yyyy", "cartera_al": "dd-mm-yyyy",
+       "primera": "dd-mm-yyyy", "ultima": "dd-mm-yyyy", "pn": "#,##0.0", "flujo": "#,##0.0",
+       "pn_pre": "#,##0.0", "rend_semana_neto": "0.000"}
+ANCHO = {"fondo": 30, "gerente": 32, "fondo_cnv": 30, "fecha": 11, "fecha_dev": 11, "semana": 11,
+         "cartera_al": 11, "primera": 11, "ultima": 11, "grupo": 7, "lfc": 8, "cod_cnv": 8}
+linea = Border(bottom=Side(style="thin"))
+with pd.ExcelWriter(XLSX, engine="openpyxl") as xw:
     for nom, df in orden.items():
-        df.to_excel(xw, sheet_name=nom, index=False)
+        fila0 = len(encab) if nom == "leeme" else 0
+        df.to_excel(xw, sheet_name=nom, index=False, startrow=fila0)
         ws = xw.sheets[nom]
-        ws.freeze_panes = "A2"
-        for c in ws[1]:
+        if nom == "leeme":
+            for r, txt in enumerate(encab.hoja, 1):
+                ws.cell(row=r, column=1, value=txt or None)
+            ws["A1"].font = Font(bold=True, size=12)
+        h = fila0 + 1
+        for c in ws[h]:
             c.font = Font(bold=True)
-        texto = nom in ("eventos", "diccionario")
+            c.border = linea
+            c.alignment = Alignment(horizontal="center" if nom not in ("leeme", "diccionario") else "left",
+                                    vertical="center", wrap_text=True)
+        if nom not in ("leeme",):
+            ws.freeze_panes = ws.cell(row=h + 1, column=2 if nom == "eventos" else 1)
+        texto = nom in ("leeme", "eventos", "diccionario")
+        if not texto:
+            ws.auto_filter.ref = f"A{h}:{get_column_letter(df.shape[1])}{h + len(df)}"
         for j, col in enumerate(df.columns, 1):
-            ancho = 12
-            if texto and df[col].dtype == object:
-                ancho = 60 if df[col].astype(str).str.len().max() > 40 else 18
-            elif col in ("fondo", "gerente", "fondo_cnv"):
-                ancho = 30
-            ws.column_dimensions[get_column_letter(j)].width = ancho
-            if pd.api.types.is_float_dtype(df[col]):
-                for c in ws[get_column_letter(j)][1:]:
-                    c.number_format = "0.00"
+            L = get_column_letter(j)
             if texto:
-                for c in ws[get_column_letter(j)]:
+                ancho = {"campo": 20, "hoja": 16, "variable": 26}.get(col, 48 if nom == "eventos" else 95)
+            else:
+                ancho = ANCHO.get(col, 11)
+            ws.column_dimensions[L].width = ancho
+            fmt = FMT.get(col)
+            if fmt is None and pd.api.types.is_float_dtype(df[col]):
+                fmt = "0.00"
+            for c in ws[L][h:]:
+                if fmt:
+                    c.number_format = fmt
+                if texto:
                     c.alignment = Alignment(wrap_text=True, vertical="top")
+    xw.book.move_sheet("leeme", offset=-xw.book.index(xw.book["leeme"]))
 print("guardado:", XLSX)
