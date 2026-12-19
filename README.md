@@ -39,7 +39,7 @@ Detalle y discusión en `Methodological_Notes/fondos_encajes/fichas_episodios_20
 | `Data/auditoria_psp/` | Insumos de la auditoría de vínculos PSP y FCI (convenios, presentaciones, hechos relevantes, Wayback) |
 | `Methodological_Notes/` | Notas de diseño y resultados. Índice en su `README.md` |
 | `Regulation/` | Cronología normativa, alícuotas de efectivo mínimo y cronología regulatoria 2019-2026 |
-| `exportables/` | Lo que se mandó afuera: el Excel de datos y dos presentaciones |
+| `exportables/` | Lo que se mandó afuera: el Excel de datos, la base de los eventos de encaje y dos presentaciones |
 | `CONTEXTO.md` | Estado del proyecto, decisiones y convenciones de trabajo |
 
 ## Datos
@@ -89,6 +89,7 @@ python Code/analysis/episodios/03_estudio_evento_abr24.py
 python Code/analysis/episodios/04_graficos_ventana.py
 python Code/analysis/episodios/05_sensibilidad_tasa_vista.py
 python Code/analysis/episodios/06_modelo_dic25.py
+python Code/analysis/episodios/07_base_eventos_excel.py   # base en Excel de los cuatro escalones
 ```
 
 `02_modelo_abr24.py` toma la cantidad de rezagos de la TPM de la variable de entorno `K` (3 por defecto). Las salidas van a `Code/output/episodios/`. La tasa revelada se reproduce con `tasa_vista/02` a `05`, y las fichas con `fichas_episodios/01` a `04`, en orden.
