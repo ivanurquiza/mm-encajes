@@ -89,7 +89,7 @@ python Code/analysis/episodios/03_estudio_evento_abr24.py
 python Code/analysis/episodios/04_graficos_ventana.py
 python Code/analysis/episodios/05_sensibilidad_tasa_vista.py
 python Code/analysis/episodios/06_modelo_dic25.py
-python Code/analysis/episodios/07_base_eventos_excel.py   # base en Excel de los cuatro escalones
+python Code/analysis/episodios/07_base_eventos_excel.py   # base en Excel de los eventos de encaje
 ```
 
 `02_modelo_abr24.py` toma la cantidad de rezagos de la TPM de la variable de entorno `K` (3 por defecto). Las salidas van a `Code/output/episodios/`. La tasa revelada se reproduce con `tasa_vista/02` a `05`, y las fichas con `fichas_episodios/01` a `04`, en orden.
